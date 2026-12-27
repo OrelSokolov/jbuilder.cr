@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Crystal ${{ matrix.crystal }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # crystal: "1.21" — минимальная версия из shard.yml, "latest" — текущий релиз.
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        crystal: ["1.21", "latest"]
+    env:
+      # Аналог `make spec` (make на Windows-раннерах нет).
+      CRAILS_VIEWS: spec/fixtures/app/views
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ matrix.crystal }}
+
+      - name: Install dependencies
+        run: shards install
+
+      - name: Build (compile check)
+        run: crystal build --no-codegen src/jbuilder_cr.cr
+
+      - name: Test
+        run: crystal spec

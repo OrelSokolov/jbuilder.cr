@@ -1,5 +1,7 @@
 # jbuilder.cr
 
+[![CI](https://github.com/OrelSokolov/jbuilder.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/jbuilder.cr/actions/workflows/ci.yml)
+
 A Crystal port of [rails/jbuilder](https://github.com/rails/jbuilder)
 **2.14.1** — the JSON builder DSL, plus the `JbuilderTemplate` view
 layer and railtie-style handler registration for CRails
