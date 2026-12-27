@@ -20,11 +20,21 @@ jobs:
       fail-fast: false
       matrix:
         # crystal: "1.21" — минимальная версия из shard.yml, "latest" — текущий релиз.
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        crystal: ["1.21", "latest"]
+        # views — корень вьюх (CRAILS_VIEWS); пусто → railtie-спеки (контроллеры)
+        # не компилируются, 138 из 142 примеров.
+        include:
+          - { os: ubuntu-latest, crystal: "1.21", views: spec/fixtures/app/views }
+          - { os: ubuntu-latest, crystal: latest, views: spec/fixtures/app/views }
+          - { os: macos-latest, crystal: "1.21", views: spec/fixtures/app/views }
+          - { os: macos-latest, crystal: latest, views: spec/fixtures/app/views }
+          # Windows без view-фикстур: кодоген контроллеров в action_pack_cr
+          # выполняет shell-команды `test -f ...` (base.cr:816 и др.), которых
+          # на Windows нет — починить нужно upstream в action_pack.cr.
+          - { os: windows-latest, crystal: "1.21", views: "" }
+          - { os: windows-latest, crystal: latest, views: "" }
     env:
       # Аналог `make spec` (make на Windows-раннерах нет).
-      CRAILS_VIEWS: spec/fixtures/app/views
+      CRAILS_VIEWS: ${{ matrix.views }}
     steps:
       - uses: actions/checkout@v4
 
